@@ -11,12 +11,17 @@ import {
 export async function getCurrentUser() {
   const session = await auth();
 
-  if (!session?.user?.id || !session.user.role) {
+  if (
+    !session?.user?.id ||
+    !session.user.role ||
+    !session.user.organizationId
+  ) {
     return null;
   }
 
   return {
     id: session.user.id,
+    organizationId: session.user.organizationId,
     name: session.user.name ?? "",
     email: session.user.email ?? "",
     role: session.user.role as Role,

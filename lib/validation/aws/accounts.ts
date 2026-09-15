@@ -35,15 +35,6 @@ export const createAwsAccountSchema = z.object({
       "Role ARN must be a valid AWS IAM role ARN",
     ),
 
-  externalId: z
-    .string()
-    .trim()
-    .max(
-      255,
-      "External ID must be 255 characters or less",
-    )
-    .optional(),
-
   defaultRegion: z
     .string()
     .trim()
@@ -57,4 +48,3 @@ export const createAwsAccountSchema = z.object({
 export type CreateAwsAccountInput = z.infer<
   typeof createAwsAccountSchema
 >;
-

@@ -15,14 +15,15 @@ export default function AddAccountForm({
   const [name, setName] = useState("");
   const [environment, setEnvironment] = useState("DEV");
   const [roleArn, setRoleArn] = useState("");
-  const [externalId, setExternalId] = useState("");
   const [defaultRegion, setDefaultRegion] =
     useState("us-east-1");
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     setError("");
@@ -39,8 +40,8 @@ export default function AddAccountForm({
           name,
           environment,
           roleArn,
-          externalId: externalId || undefined,
-          defaultRegion: defaultRegion || undefined,
+          defaultRegion:
+            defaultRegion || undefined,
         }),
       });
 
@@ -55,7 +56,8 @@ export default function AddAccountForm({
           setError(messages.join(" "));
         } else {
           setError(
-            data.error ?? "Failed to create AWS account.",
+            data.error ??
+              "Failed to create AWS account.",
           );
         }
 
@@ -156,12 +158,18 @@ export default function AddAccountForm({
                   onChange={(event) =>
                     setEnvironment(event.target.value)
                   }
-                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none placeholder:text-gray-400 focus:border-black focus:ring-1 focus:ring-black"
+                  className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none focus:border-black focus:ring-1 focus:ring-black"
                 >
-                  <option value="DEV">Development</option>
+                  <option value="DEV">
+                    Development
+                  </option>
                   <option value="TEST">Test</option>
-                  <option value="STAGING">Staging</option>
-                  <option value="PROD">Production</option>
+                  <option value="STAGING">
+                    Staging
+                  </option>
+                  <option value="PROD">
+                    Production
+                  </option>
                 </select>
               </div>
 
@@ -209,35 +217,15 @@ export default function AddAccountForm({
               />
 
               <p className="mt-1 text-xs text-gray-500">
-                This role will be used later for STS
+                CloudOps will use this role for secure STS
                 AssumeRole connectivity.
               </p>
             </div>
 
-            <div>
-              <label
-                htmlFor="externalId"
-                className="block text-sm font-medium text-gray-700"
-              >
-                External ID
-              </label>
-
-              <input
-                id="externalId"
-                name="externalId"
-                type="text"
-                value={externalId}
-                onChange={(event) =>
-                  setExternalId(event.target.value)
-                }
-                placeholder="Optional"
-                className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none placeholder:text-gray-400 focus:border-black focus:ring-1 focus:ring-black"
-              />
-
-              <p className="mt-1 text-xs text-gray-500">
-                Optional value used by the AWS trust policy
-                for STS AssumeRole.
-              </p>
+            <div className="rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-600">
+              CloudOps will automatically generate a unique
+              External ID for this AWS account. You do not
+              need to enter one manually.
             </div>
           </div>
 

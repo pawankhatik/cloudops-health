@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sql } from "@/lib/db";
+import { generateExternalId } from "@/lib/aws/external-id";
 
 export class AwsAccountAlreadyExistsError extends Error {
   constructor(accountId: string) {
@@ -33,7 +34,6 @@ export type CreateAwsAccountInput = {
   name: string;
   environment: string;
   roleArn: string;
-  externalId?: string;
   defaultRegion?: string;
 };
 
@@ -63,6 +63,8 @@ export async function listAwsAccounts(
 export async function createAwsAccount(
   input: CreateAwsAccountInput,
 ): Promise<AwsAccount> {
+  const externalId = generateExternalId();
+
   try {
     const [account] = await sql<AwsAccount[]>`
       INSERT INTO aws_accounts (
@@ -80,7 +82,7 @@ export async function createAwsAccount(
         ${input.name},
         ${input.environment},
         ${input.roleArn},
-        ${input.externalId ?? null},
+        ${externalId},
         ${input.defaultRegion ?? null}
       )
       RETURNING
@@ -117,4 +119,3 @@ export async function createAwsAccount(
     throw error;
   }
 }
-

@@ -330,6 +330,17 @@ export const awsResources = pgTable(
     lastSeenIdx: index("aws_resources_last_seen_idx").on(
       table.lastSeenAt,
     ),
+
+    resourceIdentityUnique: unique(
+      "aws_resources_identity_unique",
+    ).on(
+      table.awsAccountId,
+      table.region,
+      table.service,
+      table.resourceType,
+      table.resourceId,
+    ),
+
   }),
 );
 

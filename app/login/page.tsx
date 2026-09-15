@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 const users = [
   {
     id: "dev-super-admin",
-    name: "CloudOps Admin",
+    name: "Infranoro Admin",
     role: "SUPER_ADMIN",
   },
   {
@@ -20,7 +20,7 @@ const users = [
   },
   {
     id: "dev-viewer",
-    name: "CloudOps Viewer",
+    name: "Infranoro Viewer",
     role: "VIEWER",
   },
 ];
@@ -38,7 +38,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-white">
-            CloudOps
+            Infranoro
           </h1>
 
           <p className="mt-2 text-sm text-slate-400">

@@ -12,7 +12,7 @@ const sql = postgres(process.env.DATABASE_URL);
 const roles = [
   {
     name: "SUPER_ADMIN",
-    description: "Full CloudOps platform access",
+    description: "Full Infranoro platform access",
   },
   {
     name: "CLOUD_ADMIN",
@@ -24,12 +24,12 @@ const roles = [
   },
   {
     name: "VIEWER",
-    description: "Read-only CloudOps access",
+    description: "Read-only Infranoro access",
   },
 ];
 
 const permissions = [
-  ["dashboard:view", "View the CloudOps dashboard"],
+  ["dashboard:view", "View the Infranoro dashboard"],
   ["aws_account:view", "View AWS accounts"],
   ["aws_account:manage", "Manage AWS accounts"],
   ["resource:view", "View cloud resources"],
@@ -92,7 +92,7 @@ const rolePermissions = {
 const devUsers = [
   {
     email: "admin@cloudops.local",
-    name: "CloudOps Admin",
+    name: "Infranoro Admin",
     role: "SUPER_ADMIN",
     identitySubject: "dev-super-admin",
   },
@@ -110,7 +110,7 @@ const devUsers = [
   },
   {
     email: "viewer@cloudops.local",
-    name: "CloudOps Viewer",
+    name: "Infranoro Viewer",
     role: "VIEWER",
     identitySubject: "dev-viewer",
   },
@@ -125,7 +125,7 @@ try {
         status
       )
       VALUES (
-        'CloudOps Development',
+        'Infranoro Development',
         'cloudops-development',
         'ACTIVE'
       )

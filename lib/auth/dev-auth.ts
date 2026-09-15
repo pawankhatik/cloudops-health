@@ -11,7 +11,7 @@ export const DEV_USERS: DevUser[] = [
   {
     id: "dev-super-admin",
     email: "admin@cloudops.local",
-    name: "CloudOps Admin",
+    name: "Infranoro Admin",
     role: "SUPER_ADMIN",
   },
   {
@@ -29,7 +29,7 @@ export const DEV_USERS: DevUser[] = [
   {
     id: "dev-viewer",
     email: "viewer@cloudops.local",
-    name: "CloudOps Viewer",
+    name: "Infranoro Viewer",
     role: "VIEWER",
   },
 ];

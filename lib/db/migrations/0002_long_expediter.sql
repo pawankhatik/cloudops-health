@@ -1,0 +1,1 @@
+ALTER TABLE "aws_resources" ADD CONSTRAINT "aws_resources_identity_unique" UNIQUE("aws_account_id","region","service","resource_type","resource_id");

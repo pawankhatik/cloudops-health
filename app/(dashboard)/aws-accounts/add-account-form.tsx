@@ -67,7 +67,7 @@ export default function AddAccountForm({
       onCreated();
     } catch {
       setError(
-        "Unable to connect to the CloudOps API.",
+        "Unable to connect to the Infranoro API.",
       );
     } finally {
       setIsSubmitting(false);
@@ -200,7 +200,7 @@ export default function AddAccountForm({
                 htmlFor="roleArn"
                 className="block text-sm font-medium text-gray-700"
               >
-                CloudOps IAM Role ARN
+                Infranoro IAM Role ARN
               </label>
 
               <input
@@ -211,19 +211,19 @@ export default function AddAccountForm({
                 onChange={(event) =>
                   setRoleArn(event.target.value)
                 }
-                placeholder="arn:aws:iam::123456789012:role/CloudOpsRole"
+                placeholder="arn:aws:iam::123456789012:role/InfranoroRole"
                 required
                 className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none placeholder:text-gray-400 focus:border-black focus:ring-1 focus:ring-black"
               />
 
               <p className="mt-1 text-xs text-gray-500">
-                CloudOps will use this role for secure STS
+                Infranoro will use this role for secure STS
                 AssumeRole connectivity.
               </p>
             </div>
 
             <div className="rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-600">
-              CloudOps will automatically generate a unique
+              Infranoro will automatically generate a unique
               External ID for this AWS account. You do not
               need to enter one manually.
             </div>

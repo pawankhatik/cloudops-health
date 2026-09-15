@@ -15,6 +15,13 @@
       "when": 1789480583940,
       "tag": "0001_sudden_hiroim",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789500546701,
+      "tag": "0002_long_expediter",
+      "breakpoints": true
     }
   ]
 }

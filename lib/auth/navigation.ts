@@ -28,8 +28,18 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     permission: PERMISSIONS.RESOURCE_VIEW,
   },
   {
+    label: "AWS Scans",
+    href: "/scans",
+    permission: PERMISSIONS.RESOURCE_VIEW,
+  },
+  {
     label: "Assessments",
     href: "/assessments",
+    permission: PERMISSIONS.ASSESSMENT_VIEW,
+  },
+  {
+    label: "Compliance",
+    href: "/compliance",
     permission: PERMISSIONS.ASSESSMENT_VIEW,
   },
   {

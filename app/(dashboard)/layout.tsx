@@ -1,7 +1,9 @@
 import { auth } from "@/auth";
-import { NAVIGATION_ITEMS } from "@/lib/auth/navigation";
-import { getCurrentUserPermissions } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
+
+import { Sidebar } from "@/components/layout/sidebar";
+import { getCurrentUserPermissions } from "@/lib/auth/authorization";
+import { NAVIGATION_ITEMS } from "@/lib/auth/navigation";
 
 export default async function DashboardLayout({
   children,
@@ -16,73 +18,53 @@ export default async function DashboardLayout({
 
   const permissions = await getCurrentUserPermissions();
 
-  const navigationItems = NAVIGATION_ITEMS.filter((item) =>
-    permissions.includes(item.permission),
+  const navigationItems = NAVIGATION_ITEMS.filter(
+    (item) => permissions.includes(item.permission),
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="flex min-h-screen">
-        <aside className="hidden w-64 shrink-0 border-r border-slate-800 bg-slate-900 lg:block">
-          <div className="border-b border-slate-800 px-6 py-5">
-            <h1 className="text-xl font-bold tracking-tight">
-              CloudOps
-            </h1>
-
-            <p className="mt-1 text-xs text-slate-400">
-              Cloud Operations Platform
-            </p>
-          </div>
-
-          <nav className="p-4">
-            <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Platform
-            </p>
-
-            <div className="space-y-1">
-              {navigationItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </nav>
-
-          <div className="absolute bottom-0 w-64 border-t border-slate-800 bg-slate-900 p-4">
-            <p className="truncate text-sm font-medium text-white">
-              {session.user.name}
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              {session.user.role}
-            </p>
-          </div>
-        </aside>
+        <Sidebar
+          navigationItems={navigationItems}
+          user={{
+            name: session.user.name,
+            role: session.user.role,
+          }}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-16 items-center justify-between border-b border-slate-800 bg-slate-900/80 px-6">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-6 backdrop-blur">
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
                 Cloud Operations
+              </p>
+
+              <h2 className="text-sm font-semibold text-slate-900">
+                Infrastructure Management
               </h2>
             </div>
 
-            <div className="text-right">
-              <p className="text-sm font-medium text-white">
-                {session.user.name}
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-semibold text-slate-900">
+                  {session.user.name}
+                </p>
 
-              <p className="text-xs text-slate-400">
-                {session.user.role}
-              </p>
+                <p className="text-xs text-slate-500">
+                  {session.user.role}
+                </p>
+              </div>
+
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                {(session.user.name?.charAt(0) ??
+                  "U"
+                ).toUpperCase()}
+              </div>
             </div>
           </header>
 
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-6 lg:p-8">
             {children}
           </main>
         </div>

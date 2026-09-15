@@ -1,9 +1,11 @@
+
 import { NextResponse } from "next/server";
 
-import { getCurrentUser, requirePermission } from "@/lib/auth/authorization";
+import { requirePermission } from "@/lib/auth/authorization";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { createAwsAccountSchema } from "@/lib/validation/aws/accounts";
 import {
+  AwsAccountAlreadyExistsError,
   createAwsAccount,
   listAwsAccounts,
 } from "@/services/aws/accounts";
@@ -14,7 +16,9 @@ export async function GET() {
       PERMISSIONS.AWS_ACCOUNT_VIEW,
     );
 
-    const accounts = await listAwsAccounts(user.organizationId);
+    const accounts = await listAwsAccounts(
+      user.organizationId,
+    );
 
     return NextResponse.json({
       accounts,
@@ -36,7 +40,10 @@ export async function GET() {
       }
     }
 
-    console.error("Failed to list AWS accounts", error);
+    console.error(
+      "Failed to list AWS accounts",
+      error,
+    );
 
     return NextResponse.json(
       { error: "Failed to retrieve AWS accounts" },
@@ -53,13 +60,15 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const result = createAwsAccountSchema.safeParse(body);
+    const result =
+      createAwsAccountSchema.safeParse(body);
 
     if (!result.success) {
       return NextResponse.json(
         {
           error: "Validation failed",
-          details: result.error.flatten().fieldErrors,
+          details: result.error.flatten()
+            .fieldErrors,
         },
         { status: 400 },
       );
@@ -91,7 +100,19 @@ export async function POST(request: Request) {
       }
     }
 
-    console.error("Failed to create AWS account", error);
+    if (error instanceof AwsAccountAlreadyExistsError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+        },
+        { status: 409 },
+      );
+    }
+
+    console.error(
+      "Failed to create AWS account",
+      error,
+    );
 
     return NextResponse.json(
       { error: "Failed to create AWS account" },
@@ -99,3 +120,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+

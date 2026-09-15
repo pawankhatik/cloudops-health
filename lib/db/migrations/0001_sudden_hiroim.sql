@@ -1,0 +1,1 @@
+ALTER TABLE "aws_accounts" ADD CONSTRAINT "aws_accounts_organization_account_unique" UNIQUE("organization_id","account_id");

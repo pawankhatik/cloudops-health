@@ -8,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -242,6 +243,13 @@ export const awsAccounts = pgTable(
 
     environmentIdx: index("aws_accounts_environment_idx").on(
       table.environment,
+    ),
+
+    organizationAccountUnique: unique(
+      "aws_accounts_organization_account_unique",
+    ).on(
+      table.organizationId,
+      table.accountId,
     ),
   }),
 );

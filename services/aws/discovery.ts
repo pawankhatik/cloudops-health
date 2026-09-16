@@ -2,12 +2,9 @@ import "server-only";
 
 import { sql } from "@/lib/db";
 import { assumeAwsRole } from "@/services/aws/sts";
-import {
-  Ec2DiscoveryProvider,
-} from "@/lib/aws/ec2-discovery";
-import type {
-  AwsResourceDiscoveryResult,
-} from "@/lib/aws/resource-discovery";
+import { Ec2DiscoveryProvider } from "@/lib/aws/ec2-discovery";
+import { discoverDevelopmentResources } from "@/lib/aws/dev-discovery";
+import type { AwsResourceDiscoveryResult } from "@/lib/aws/resource-discovery";
 
 type AwsAccountRow = {
   id: string;
@@ -45,6 +42,13 @@ export async function discoverAwsResources(
   if (!account.defaultRegion) {
     throw new Error(
       "AWS account default region is not configured",
+    );
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    return discoverDevelopmentResources(
+      account.accountId,
+      account.defaultRegion,
     );
   }
 

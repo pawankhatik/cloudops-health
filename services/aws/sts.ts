@@ -1,24 +1,8 @@
 import "server-only";
 
-import {
-  AssumeRoleCommand,
-  type Credentials,
-} from "@aws-sdk/client-sts";
+import { AssumeRoleCommand } from "@aws-sdk/client-sts";
 
 import { stsClient } from "@/lib/aws/sts";
-
-type AssumeRoleInput = {
-  roleArn: string;
-  externalId?: string | null;
-  sessionName: string;
-};
-
-export type AssumedRoleCredentials = {
-  accessKeyId: string;
-  secretAccessKey: string;
-  sessionToken: string;
-  expiration: Date;
-};
 
 export class AwsAssumeRoleError extends Error {
   constructor(message: string) {
@@ -27,9 +11,22 @@ export class AwsAssumeRoleError extends Error {
   }
 }
 
+type AssumeAwsRoleInput = {
+  roleArn: string;
+  externalId?: string | null;
+  sessionName: string;
+};
+
+type TemporaryCredentials = {
+  accessKeyId: string;
+  secretAccessKey: string;
+  sessionToken: string;
+  expiration: Date | undefined;
+};
+
 export async function assumeAwsRole(
-  input: AssumeRoleInput,
-): Promise<AssumedRoleCredentials> {
+  input: AssumeAwsRoleInput,
+): Promise<TemporaryCredentials> {
   try {
     const command = new AssumeRoleCommand({
       RoleArn: input.roleArn,
@@ -43,35 +40,39 @@ export async function assumeAwsRole(
 
     const response = await stsClient.send(command);
 
-    const credentials: Credentials | undefined =
-      response.Credentials;
-
     if (
-      !credentials?.AccessKeyId ||
-      !credentials.SecretAccessKey ||
-      !credentials.SessionToken ||
-      !credentials.Expiration
+      !response.Credentials?.AccessKeyId ||
+      !response.Credentials.SecretAccessKey ||
+      !response.Credentials.SessionToken
     ) {
       throw new AwsAssumeRoleError(
-        "AWS STS did not return complete temporary credentials.",
+        "AWS STS did not return temporary credentials.",
       );
     }
 
     return {
-      accessKeyId: credentials.AccessKeyId,
-      secretAccessKey: credentials.SecretAccessKey,
-      sessionToken: credentials.SessionToken,
-      expiration: credentials.Expiration,
+      accessKeyId: response.Credentials.AccessKeyId,
+      secretAccessKey: response.Credentials.SecretAccessKey,
+      sessionToken: response.Credentials.SessionToken,
+      expiration: response.Credentials.Expiration,
     };
   } catch (error) {
+    console.error("AWS AssumeRole failed:", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message:
+        error instanceof Error
+          ? error.message
+          : String(error),
+    });
+
     if (error instanceof AwsAssumeRoleError) {
       throw error;
     }
 
-    console.error("AWS AssumeRole failed", error);
-
     throw new AwsAssumeRoleError(
-      "Unable to assume the configured AWS IAM role.",
+      error instanceof Error
+        ? error.message
+        : "Unable to assume the configured AWS IAM role.",
     );
   }
 }

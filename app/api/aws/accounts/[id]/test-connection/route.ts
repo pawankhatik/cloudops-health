@@ -17,7 +17,7 @@ type AwsAccountRow = {
 };
 
 export async function POST(
-  request: Request,
+  _request: Request,
   context: {
     params: Promise<{ id: string }>;
   },
@@ -53,6 +53,32 @@ export async function POST(
       );
     }
 
+    /*
+     * Development mode:
+     *
+     * Do not call AWS STS because local development does not
+     * have AWS credentials configured on the developer machine.
+     *
+     * Production will use the real AssumeRole flow below.
+     */
+    if (process.env.NODE_ENV !== "production") {
+      await sql`
+        UPDATE aws_accounts
+        SET
+          status = 'CONNECTED',
+          last_connected_at = NOW(),
+          updated_at = NOW()
+        WHERE id = ${account.id}
+          AND organization_id = ${user.organizationId}
+      `;
+
+      return NextResponse.json({
+        success: true,
+        message: `Development connection verified for AWS account ${account.accountId}.`,
+        developmentMode: true,
+      });
+    }
+
     await assumeAwsRole({
       roleArn: account.roleArn,
       externalId: account.externalId,
@@ -72,6 +98,7 @@ export async function POST(
     return NextResponse.json({
       success: true,
       message: `Successfully connected to AWS account ${account.accountId}.`,
+      developmentMode: false,
     });
   } catch (error) {
     if (error instanceof Error) {

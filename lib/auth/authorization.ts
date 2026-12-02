@@ -1,6 +1,8 @@
 import "server-only";
 
 import { auth } from "@/auth";
+import { sql } from "@/lib/db";
+
 import {
   getRolePermissions,
   hasPermission,
@@ -8,23 +10,50 @@ import {
   type Role,
 } from "@/lib/auth/permissions";
 
-export async function getCurrentUser() {
+type CurrentUser = {
+  id: string;
+  organizationId: string;
+  name: string;
+  email: string;
+  role: Role;
+};
+
+export async function getCurrentUser(): Promise<CurrentUser | null> {
   const session = await auth();
 
-  if (
-    !session?.user?.id ||
-    !session.user.role ||
-    !session.user.organizationId
-  ) {
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return null;
+  }
+
+  const users = await sql<CurrentUser[]>`
+    SELECT
+      u.id,
+      u.organization_id AS "organizationId",
+      u.name,
+      u.email,
+      r.name AS role
+    FROM users u
+    INNER JOIN roles r
+      ON r.id = u.role_id
+    WHERE u.id = ${userId}
+      AND u.status = 'ACTIVE'
+    LIMIT 1
+  `;
+
+  const user = users[0];
+
+  if (!user) {
     return null;
   }
 
   return {
-    id: session.user.id,
-    organizationId: session.user.organizationId,
-    name: session.user.name ?? "",
-    email: session.user.email ?? "",
-    role: session.user.role as Role,
+    id: user.id,
+    organizationId: user.organizationId,
+    name: user.name,
+    email: user.email,
+    role: user.role as Role,
   };
 }
 

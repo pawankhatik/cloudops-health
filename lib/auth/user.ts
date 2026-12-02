@@ -11,8 +11,14 @@ export type AppUser = {
 };
 
 export async function findUserByDevelopmentIdentity(
-  identitySubject: string,
+  identity: string,
 ): Promise<AppUser | null> {
+  const normalizedIdentity = identity.trim();
+
+  if (!normalizedIdentity) {
+    return null;
+  }
+
   const rows = await sql<
     {
       id: string;
@@ -29,11 +35,13 @@ export async function findUserByDevelopmentIdentity(
       u.name,
       r.name AS role
     FROM users u
-    INNER JOIN roles r
-      ON r.id = u.role_id
+    INNER JOIN roles r ON r.id = u.role_id
     WHERE u.identity_provider = 'DEVELOPMENT'
-      AND u.identity_subject = ${identitySubject}
       AND u.status = 'ACTIVE'
+      AND (
+        u.identity_subject = ${normalizedIdentity}
+        OR LOWER(u.email) = LOWER(${normalizedIdentity})
+      )
     LIMIT 1
   `;
 
@@ -51,3 +59,4 @@ export async function findUserByDevelopmentIdentity(
     role: user.role,
   };
 }
+

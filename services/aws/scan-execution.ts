@@ -5,7 +5,9 @@ import {
   failAwsScan,
   startAwsScan,
 } from "@/services/aws/scans";
+
 import { discoverAwsResources } from "@/services/aws/discovery";
+
 import { persistAwsResources } from "@/services/aws/resources";
 
 export async function executeAwsScan(
@@ -28,6 +30,7 @@ export async function executeAwsScan(
     const resources = discoveryResult.resources.map(
       (resource) => ({
         awsAccountId,
+        scanId,
         region: resource.region,
         service: resource.service,
         resourceType: resource.resourceType,

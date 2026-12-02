@@ -31,16 +31,22 @@ export const organizations = pgTable(
       .notNull()
       .default("ACTIVE"),
 
-    createdAt: timestamp("created_at", { withTimezone: true })
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
       .defaultNow()
       .notNull(),
 
-    updatedAt: timestamp("updated_at", { withTimezone: true })
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
       .defaultNow()
       .notNull(),
   },
   (table) => ({
-    statusIdx: index("organizations_status_idx").on(table.status),
+    statusIdx: index("organizations_status_idx").on(
+      table.status,
+    ),
   }),
 );
 
@@ -54,7 +60,9 @@ export const roles = pgTable("roles", {
 
   description: text("description"),
 
-  createdAt: timestamp("created_at", { withTimezone: true })
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
     .defaultNow()
     .notNull(),
 });
@@ -93,9 +101,9 @@ export const rolePermissions = pgTable(
       columns: [table.roleId, table.permissionId],
     }),
 
-    permissionIdx: index("role_permissions_permission_idx").on(
-      table.permissionId,
-    ),
+    permissionIdx: index(
+      "role_permissions_permission_idx",
+    ).on(table.permissionId),
   }),
 );
 
@@ -123,7 +131,9 @@ export const users = pgTable(
     name: varchar("name", { length: 255 }).notNull(),
 
     // Microsoft Entra ID
-    identityProvider: varchar("identity_provider", { length: 50 })
+    identityProvider: varchar("identity_provider", {
+      length: 50,
+    })
       .notNull()
       .default("MICROSOFT_ENTRA_ID"),
 
@@ -229,21 +239,21 @@ export const awsAccounts = pgTable(
       .notNull(),
   },
   (table) => ({
-    organizationIdx: index("aws_accounts_organization_idx").on(
-      table.organizationId,
-    ),
+    organizationIdx: index(
+      "aws_accounts_organization_idx",
+    ).on(table.organizationId),
 
-    accountIdIdx: index("aws_accounts_account_id_idx").on(
-      table.accountId,
-    ),
+    accountIdIdx: index(
+      "aws_accounts_account_id_idx",
+    ).on(table.accountId),
 
     statusIdx: index("aws_accounts_status_idx").on(
       table.status,
     ),
 
-    environmentIdx: index("aws_accounts_environment_idx").on(
-      table.environment,
-    ),
+    environmentIdx: index(
+      "aws_accounts_environment_idx",
+    ).on(table.environment),
 
     organizationAccountUnique: unique(
       "aws_accounts_organization_account_unique",
@@ -267,6 +277,13 @@ export const awsResources = pgTable(
       .references(() => awsAccounts.id, {
         onDelete: "cascade",
       }),
+
+    scanId: uuid("scan_id").references(
+      () => awsScans.id,
+      {
+        onDelete: "set null",
+      },
+    ),
 
     region: varchar("region", {
       length: 50,
@@ -311,13 +328,17 @@ export const awsResources = pgTable(
       .notNull(),
   },
   (table) => ({
-    accountIdx: index("aws_resources_account_idx").on(
-      table.awsAccountId,
+    accountIdx: index(
+      "aws_resources_account_idx",
+    ).on(table.awsAccountId),
+
+    scanIdx: index("aws_resources_scan_idx").on(
+      table.scanId,
     ),
 
-    resourceIdx: index("aws_resources_resource_idx").on(
-      table.resourceId,
-    ),
+    resourceIdx: index(
+      "aws_resources_resource_idx",
+    ).on(table.resourceId),
 
     arnIdx: index("aws_resources_arn_idx").on(
       table.resourceArn,
@@ -327,9 +348,9 @@ export const awsResources = pgTable(
       "aws_resources_service_region_idx",
     ).on(table.service, table.region),
 
-    lastSeenIdx: index("aws_resources_last_seen_idx").on(
-      table.lastSeenAt,
-    ),
+    lastSeenIdx: index(
+      "aws_resources_last_seen_idx",
+    ).on(table.lastSeenAt),
 
     resourceIdentityUnique: unique(
       "aws_resources_identity_unique",
@@ -340,7 +361,6 @@ export const awsResources = pgTable(
       table.resourceType,
       table.resourceId,
     ),
-
   }),
 );
 
@@ -376,7 +396,9 @@ export const awsScans = pgTable(
       withTimezone: true,
     }),
 
-    resourcesDiscovered: integer("resources_discovered").default(0),
+    resourcesDiscovered: integer(
+      "resources_discovered",
+    ).default(0),
 
     errorMessage: text("error_message"),
 
@@ -395,9 +417,9 @@ export const awsScans = pgTable(
       table.status,
     ),
 
-    createdAtIdx: index("aws_scans_created_at_idx").on(
-      table.createdAt,
-    ),
+    createdAtIdx: index(
+      "aws_scans_created_at_idx",
+    ).on(table.createdAt),
   }),
 );
 
@@ -561,9 +583,9 @@ export const assessmentResults = pgTable(
       .notNull()
       .references(() => controls.id),
 
-    awsResourceId: uuid("aws_resource_id").references(
-      () => awsResources.id,
-    ),
+    awsResourceId: uuid(
+      "aws_resource_id",
+    ).references(() => awsResources.id),
 
     status: varchar("status", {
       length: 30,
@@ -624,9 +646,9 @@ export const findings = pgTable(
       () => controls.id,
     ),
 
-    awsResourceId: uuid("aws_resource_id").references(
-      () => awsResources.id,
-    ),
+    awsResourceId: uuid(
+      "aws_resource_id",
+    ).references(() => awsResources.id),
 
     title: varchar("title", {
       length: 500,
@@ -644,15 +666,21 @@ export const findings = pgTable(
       .notNull()
       .default("OPEN"),
 
-    firstDetectedAt: timestamp("first_detected_at", {
-      withTimezone: true,
-    })
+    firstDetectedAt: timestamp(
+      "first_detected_at",
+      {
+        withTimezone: true,
+      },
+    )
       .defaultNow()
       .notNull(),
 
-    lastDetectedAt: timestamp("last_detected_at", {
-      withTimezone: true,
-    })
+    lastDetectedAt: timestamp(
+      "last_detected_at",
+      {
+        withTimezone: true,
+      },
+    )
       .defaultNow()
       .notNull(),
 
@@ -695,21 +723,21 @@ export const findings = pgTable(
       table.controlId,
     ),
 
-    resourceIdx: index("findings_resource_idx").on(
-      table.awsResourceId,
-    ),
+    resourceIdx: index(
+      "findings_resource_idx",
+    ).on(table.awsResourceId),
 
     statusIdx: index("findings_status_idx").on(
       table.status,
     ),
 
-    severityIdx: index("findings_severity_idx").on(
-      table.severity,
-    ),
+    severityIdx: index(
+      "findings_severity_idx",
+    ).on(table.severity),
 
-    assignedToIdx: index("findings_assigned_to_idx").on(
-      table.assignedTo,
-    ),
+    assignedToIdx: index(
+      "findings_assigned_to_idx",
+    ).on(table.assignedTo),
 
     lastDetectedIdx: index(
       "findings_last_detected_idx",

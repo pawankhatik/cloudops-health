@@ -22,6 +22,20 @@
       "when": 1789500546701,
       "tag": "0002_long_expediter",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789646684876,
+      "tag": "0003_oval_freak",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791849600000,
+      "tag": "0004_resource_scan_history",
+      "breakpoints": true
     }
   ]
 }

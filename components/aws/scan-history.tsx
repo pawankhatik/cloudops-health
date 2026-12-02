@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 type Scan = {
@@ -15,6 +16,7 @@ type Scan = {
 
 type ScanHistoryProps = {
   initialScans: Scan[];
+  accountId?: string;
 };
 
 function formatDate(value: Date | string | null) {
@@ -50,18 +52,32 @@ function getStatusClasses(status: string) {
 
 export function ScanHistory({
   initialScans,
+  accountId,
 }: ScanHistoryProps) {
-  const [scans, setScans] = useState<Scan[]>(initialScans);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [scans, setScans] =
+    useState<Scan[]>(initialScans);
+
+  const [isRefreshing, setIsRefreshing] =
+    useState(false);
+
+  const isAccountScoped =
+    Boolean(accountId);
 
   const refreshScans = useCallback(async () => {
     try {
       setIsRefreshing(true);
 
-      const response = await fetch("/api/aws/scans", {
-        method: "GET",
-        cache: "no-store",
-      });
+      const query = accountId
+        ? `?account=${encodeURIComponent(accountId)}`
+        : "";
+
+      const response = await fetch(
+        `/api/aws/scans${query}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        },
+      );
 
       if (!response.ok) {
         return;
@@ -80,7 +96,7 @@ export function ScanHistory({
     } finally {
       setIsRefreshing(false);
     }
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     function handleScanStarted() {
@@ -148,7 +164,9 @@ export function ScanHistory({
           </p>
 
           <p className="mt-1 text-xs text-slate-500">
-            All recorded scans
+            {isAccountScoped
+              ? "Scans for this account"
+              : "All recorded scans"}
           </p>
         </div>
 
@@ -204,7 +222,9 @@ export function ScanHistory({
             </h3>
 
             <p className="mt-0.5 text-xs text-slate-500">
-              Latest AWS discovery activity
+              {isAccountScoped
+                ? "Latest AWS discovery activity for this account"
+                : "Latest AWS discovery activity"}
             </p>
           </div>
 
@@ -217,7 +237,9 @@ export function ScanHistory({
 
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
               {totalScans}{" "}
-              {totalScans === 1 ? "scan" : "scans"}
+              {totalScans === 1
+                ? "scan"
+                : "scans"}
             </span>
           </div>
         </div>
@@ -251,13 +273,14 @@ export function ScanHistory({
             </h3>
 
             <p className="mt-1 text-xs text-slate-500">
-              Start your first AWS infrastructure discovery
-              scan above.
+              {isAccountScoped
+                ? "Start an AWS infrastructure discovery scan for this account above."
+                : "Start your first AWS infrastructure discovery scan above."}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
+            <table className="w-full min-w-[860px] text-left">
               <thead className="bg-slate-50">
                 <tr className="border-b border-slate-200">
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -278,6 +301,10 @@ export function ScanHistory({
 
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Started
+                  </th>
+
+                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Details
                   </th>
                 </tr>
               </thead>
@@ -318,7 +345,8 @@ export function ScanHistory({
                         {scan.status}
                       </span>
 
-                      {scan.status === "FAILED" &&
+                      {scan.status ===
+                        "FAILED" &&
                       scan.errorMessage ? (
                         <p className="mt-1 max-w-xs truncate text-xs text-red-500">
                           {scan.errorMessage}
@@ -328,12 +356,24 @@ export function ScanHistory({
 
                     <td className="px-5 py-4">
                       <span className="text-sm font-medium text-slate-900">
-                        {scan.resourcesDiscovered ?? 0}
+                        {scan.resourcesDiscovered ??
+                          0}
                       </span>
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
-                      {formatDate(scan.startedAt)}
+                      {formatDate(
+                        scan.startedAt,
+                      )}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <Link
+                        href={`/scans/${scan.id}`}
+                        className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                      >
+                        View Scan
+                      </Link>
                     </td>
                   </tr>
                 ))}

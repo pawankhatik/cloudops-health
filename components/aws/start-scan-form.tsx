@@ -1,44 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
 
 type AwsAccount = {
   id: string;
   accountId: string;
   name: string;
   environment: string;
-  defaultRegion: string | null;
+  status: string;
 };
 
 type StartScanFormProps = {
   accounts: AwsAccount[];
+  initialAccountId?: string;
 };
 
 export function StartScanForm({
   accounts,
+  initialAccountId,
 }: StartScanFormProps) {
+  const router = useRouter();
+
   const [awsAccountId, setAwsAccountId] = useState(
-    accounts[0]?.id ?? "",
+    initialAccountId ?? accounts[0]?.id ?? "",
   );
 
-  const [scanType, setScanType] = useState(
-    "RESOURCE_DISCOVERY",
-  );
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [scanType, setScanType] = useState("FULL");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const selectedAccount = accounts.find(
-    (account) => account.id === awsAccountId,
-  );
-
   async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>,
+    event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
-    setIsSubmitting(true);
     setError(null);
+
+    if (!awsAccountId) {
+      setError("Please select an AWS account.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await fetch("/api/aws/scans", {
@@ -56,164 +60,132 @@ export function StartScanForm({
 
       if (!response.ok) {
         throw new Error(
-          data.error ?? "Unable to start AWS scan",
+          data?.error || "Failed to start AWS scan.",
         );
       }
 
-      window.dispatchEvent(
-        new CustomEvent("aws-scan-started", {
-          detail: data.scan,
-        }),
-      );
-    } catch (submitError) {
+      router.refresh();
+    } catch (err) {
       setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Unable to start AWS scan",
+        err instanceof Error
+          ? err.message
+          : "Failed to start AWS scan.",
       );
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
   }
 
-  if (accounts.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-        <p className="text-sm font-semibold text-slate-900">
-          No AWS accounts available
-        </p>
-
-        <p className="mt-1 text-xs text-slate-500">
-          Add an AWS account before starting a scan.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="h-5 w-5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 5v14m-7-7h14"
-              />
-            </svg>
-          </div>
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+    >
+      <div className="grid gap-4 md:grid-cols-[1fr_220px_auto] md:items-end">
+        <div>
+          <label
+            htmlFor="aws-account"
+            className="mb-1.5 block text-xs font-semibold text-slate-700"
+          >
+            AWS Account
+          </label>
 
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-slate-900">
-              Start AWS Scan
-            </h2>
-
-            <p className="truncate text-xs text-slate-500">
-              Discover infrastructure resources
-            </p>
-          </div>
-        </div>
-
-        <span className="hidden shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-blue-700 sm:inline-flex">
-          Resource Discovery
-        </span>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="p-5"
-      >
-        <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          {/* AWS Account */}
-          <div className="min-w-0">
-            <label
-              htmlFor="aws-account"
-              className="mb-1.5 block text-xs font-semibold text-slate-600"
-            >
-              AWS Account
-            </label>
-
-            <select
-              id="aws-account"
-              value={awsAccountId}
-              onChange={(event) =>
-                setAwsAccountId(event.target.value)
-              }
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              {accounts.map((account) => (
+          <select
+            id="aws-account"
+            value={awsAccountId}
+            onChange={(event) =>
+              setAwsAccountId(event.target.value)
+            }
+            disabled={
+              loading ||
+              Boolean(initialAccountId) ||
+              accounts.length === 0
+            }
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
+          >
+            {accounts.length === 0 ? (
+              <option value="">
+                No AWS accounts available
+              </option>
+            ) : (
+              accounts.map((account) => (
                 <option
                   key={account.id}
                   value={account.id}
                 >
-                  {account.name} · {account.accountId}
+                  {account.name} ({account.accountId})
                 </option>
-              ))}
-            </select>
+              ))
+            )}
+          </select>
 
-            {selectedAccount ? (
-              <p className="mt-1.5 truncate text-[11px] text-slate-400">
-                {selectedAccount.environment} ·{" "}
-                {selectedAccount.defaultRegion ??
-                  "Region not configured"}
-              </p>
-            ) : null}
-          </div>
-
-          {/* Scan Type */}
-          <div className="min-w-0">
-            <label
-              htmlFor="scan-type"
-              className="mb-1.5 block text-xs font-semibold text-slate-600"
-            >
-              Scan Type
-            </label>
-
-            <select
-              id="scan-type"
-              value={scanType}
-              onChange={(event) =>
-                setScanType(event.target.value)
-              }
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="RESOURCE_DISCOVERY">
-                Resource Discovery
-              </option>
-            </select>
-
-            <p className="mt-1.5 text-[11px] text-slate-400">
-              Finds supported AWS infrastructure resources.
+          {initialAccountId && (
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              Account selection is locked because this page
+              is scoped to one AWS account.
             </p>
-          </div>
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={
-              isSubmitting || !awsAccountId
-            }
-            className="h-10 shrink-0 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting
-              ? "Starting..."
-              : "Start Scan"}
-          </button>
+          )}
         </div>
 
-        {error ? (
-          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-            {error}
-          </div>
-        ) : null}
-      </form>
-    </div>
+        <div>
+          <label
+            htmlFor="scan-type"
+            className="mb-1.5 block text-xs font-semibold text-slate-700"
+          >
+            Scan Type
+          </label>
+
+          <select
+            id="scan-type"
+            value={scanType}
+            onChange={(event) =>
+              setScanType(event.target.value)
+            }
+            disabled={loading}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+          >
+            <option value="FULL">
+              Full Infrastructure
+            </option>
+            <option value="EC2">
+              EC2
+            </option>
+            <option value="S3">
+              S3
+            </option>
+            <option value="RDS">
+              RDS
+            </option>
+            <option value="EKS">
+              EKS
+            </option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          disabled={
+            loading ||
+            !awsAccountId ||
+            accounts.length === 0
+          }
+          className="inline-flex h-[42px] items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          {loading ? "Starting..." : "Start Scan"}
+        </button>
+      </div>
+
+      {error && (
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {accounts.length === 0 && (
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-700">
+          Add an AWS account before starting a scan.
+        </div>
+      )}
+    </form>
   );
 }

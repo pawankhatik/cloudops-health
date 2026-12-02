@@ -18,6 +18,7 @@ export type AwsScan = {
 
 export async function listAwsScans(
   organizationId: string,
+  awsAccountId?: string,
 ): Promise<AwsScan[]> {
   return sql<AwsScan[]>`
     SELECT
@@ -36,6 +37,11 @@ export async function listAwsScans(
     INNER JOIN aws_accounts a
       ON a.id = s.aws_account_id
     WHERE a.organization_id = ${organizationId}
+      ${
+        awsAccountId
+          ? sql`AND s.aws_account_id = ${awsAccountId}`
+          : sql``
+      }
     ORDER BY s.created_at DESC
   `;
 }
